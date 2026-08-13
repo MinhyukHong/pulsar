@@ -512,6 +512,7 @@ static napi_value cord_js_create(napi_env env, napi_callback_info info) {
 
     napi_value external;
     NAPI_CALL(env, napi_create_external(env, c, cord_destructor, NULL, &external));
+    NAPI_CALL(env, napi_type_tag_object(env, external, &CORD_TYPE_TAG));
     return external;
 }
 
@@ -524,7 +525,7 @@ static napi_value cord_js_append(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     Cord *c;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&c));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &CORD_TYPE_TAG, (void **)&c));
 
     size_t len;
     NAPI_CALL(env, napi_get_value_string_utf8(env, argv[1], NULL, 0, &len));
@@ -557,7 +558,7 @@ static napi_value cord_js_length(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     Cord *c;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&c));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &CORD_TYPE_TAG, (void **)&c));
 
     napi_value result;
     NAPI_CALL(env, napi_create_uint32(env, (uint32_t)cord_len(c), &result));
@@ -573,7 +574,7 @@ static napi_value cord_js_chunk_count(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     Cord *c;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&c));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &CORD_TYPE_TAG, (void **)&c));
 
     napi_value result;
     NAPI_CALL(env, napi_create_uint32(env, (uint32_t)cord_chunk_count(c), &result));
@@ -589,7 +590,7 @@ static napi_value cord_js_to_string(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     Cord *c;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&c));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &CORD_TYPE_TAG, (void **)&c));
 
     char *str = cord_to_cstr(c);
     if (str == NULL) {
@@ -612,7 +613,7 @@ static napi_value cord_js_clear(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     Cord *c;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&c));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &CORD_TYPE_TAG, (void **)&c));
 
     cord_clear(c);
     return argv[0];
