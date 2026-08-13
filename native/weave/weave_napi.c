@@ -61,6 +61,28 @@
   } while(0)
 
 /* ============================================================
+ * Type tags for external handles (prevents type confusion
+ * between Weave / Cord / Tablet / Arena handles)
+ * ============================================================ */
+static const napi_type_tag WEAVE_TYPE_TAG  = { 0x1a2b3c4d5e6f7081, 0x91a2b3c4d5e6f708 };
+static const napi_type_tag CORD_TYPE_TAG   = { 0x2b3c4d5e6f708192, 0xa2b3c4d5e6f70819 };
+static const napi_type_tag TABLET_TYPE_TAG = { 0x3c4d5e6f708192a3, 0xb3c4d5e6f708192a };
+static const napi_type_tag ARENA_TYPE_TAG  = { 0x4d5e6f708192a3b4, 0xc4d5e6f708192a3b };
+
+static napi_status get_tagged_external(napi_env env, napi_value value,
+                                        const napi_type_tag *tag, void **result) {
+    bool is_valid = false;
+    napi_status status = napi_check_object_type_tag(env, value, tag, &is_valid);
+    if (status != napi_ok) return status;
+    if (!is_valid) {
+        napi_throw_type_error(env, NULL,
+            "Argument is not a handle of the expected native type");
+        return napi_generic_failure;
+    }
+    return napi_get_value_external(env, value, result);
+}
+
+/* ============================================================
  * Weave Class Bindings
  * ============================================================
  *
