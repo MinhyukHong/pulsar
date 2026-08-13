@@ -152,6 +152,7 @@ static napi_value weave_js_create(napi_env env, napi_callback_info info) {
 
     napi_value external;
     NAPI_CALL(env, napi_create_external(env, ww, weave_destructor, NULL, &external));
+    NAPI_CALL(env, napi_type_tag_object(env, external, &WEAVE_TYPE_TAG));
     return external;
 }
 
@@ -177,7 +178,7 @@ static napi_value weave_js_append(napi_env env, napi_callback_info info) {
     }
 
     WeaveWrapper *ww;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&ww));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &WEAVE_TYPE_TAG, (void **)&ww));
 
     size_t len;
     NAPI_CALL(env, napi_get_value_string_utf8(env, argv[1], NULL, 0, &len));
@@ -211,7 +212,7 @@ static napi_value weave_js_to_string(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     WeaveWrapper *ww;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&ww));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &WEAVE_TYPE_TAG, (void **)&ww));
 
     napi_value result;
     NAPI_CALL(env, napi_create_string_utf8(env, weave_cstr(ww->w), weave_len(ww->w), &result));
@@ -227,7 +228,7 @@ static napi_value weave_js_length(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     WeaveWrapper *ww;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&ww));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &WEAVE_TYPE_TAG, (void **)&ww));
 
     napi_value result;
     NAPI_CALL(env, napi_create_uint32(env, (uint32_t)weave_len(ww->w), &result));
@@ -243,7 +244,7 @@ static napi_value weave_js_capacity(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     WeaveWrapper *ww;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&ww));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &WEAVE_TYPE_TAG, (void **)&ww));
 
     napi_value result;
     NAPI_CALL(env, napi_create_uint32(env, (uint32_t)weave_cap(ww->w), &result));
@@ -259,7 +260,7 @@ static napi_value weave_js_reserve(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     WeaveWrapper *ww;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&ww));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &WEAVE_TYPE_TAG, (void **)&ww));
 
     uint32_t cap;
     NAPI_CALL(env, napi_get_value_uint32(env, argv[1], &cap));
@@ -284,7 +285,7 @@ static napi_value weave_js_prepend(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     WeaveWrapper *ww;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&ww));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &WEAVE_TYPE_TAG, (void **)&ww));
 
     size_t len;
     NAPI_CALL(env, napi_get_value_string_utf8(env, argv[1], NULL, 0, &len));
@@ -309,7 +310,7 @@ static napi_value weave_js_find(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     WeaveWrapper *ww;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&ww));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &WEAVE_TYPE_TAG, (void **)&ww));
 
     size_t len;
     NAPI_CALL(env, napi_get_value_string_utf8(env, argv[1], NULL, 0, &len));
@@ -334,7 +335,7 @@ static napi_value weave_js_contains(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     WeaveWrapper *ww;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&ww));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &WEAVE_TYPE_TAG, (void **)&ww));
 
     size_t len;
     NAPI_CALL(env, napi_get_value_string_utf8(env, argv[1], NULL, 0, &len));
@@ -359,7 +360,7 @@ static napi_value weave_js_replace(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     WeaveWrapper *ww;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&ww));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &WEAVE_TYPE_TAG, (void **)&ww));
 
     size_t old_len, new_len;
     NAPI_CALL(env, napi_get_value_string_utf8(env, argv[1], NULL, 0, &old_len));
@@ -394,7 +395,7 @@ static napi_value weave_js_replace_all(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     WeaveWrapper *ww;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&ww));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &WEAVE_TYPE_TAG, (void **)&ww));
 
     size_t old_len, new_len;
     NAPI_CALL(env, napi_get_value_string_utf8(env, argv[1], NULL, 0, &old_len));
@@ -429,7 +430,7 @@ static napi_value weave_js_trim(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     WeaveWrapper *ww;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&ww));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &WEAVE_TYPE_TAG, (void **)&ww));
 
     Weave *result = weave_trim(ww->w);
     if (result == NULL) {
@@ -454,7 +455,7 @@ static napi_value weave_js_split(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     WeaveWrapper *ww;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&ww));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &WEAVE_TYPE_TAG, (void **)&ww));
 
     size_t delim_len;
     NAPI_CALL(env, napi_get_value_string_utf8(env, argv[1], NULL, 0, &delim_len));
