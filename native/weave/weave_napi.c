@@ -791,6 +791,7 @@ static napi_value arena_js_create(napi_env env, napi_callback_info info) {
 
     napi_value external;
     NAPI_CALL(env, napi_create_external(env, aw, arena_destructor, NULL, &external));
+    NAPI_CALL(env, napi_type_tag_object(env, external, &ARENA_TYPE_TAG));
     return external;
 }
 
@@ -803,7 +804,7 @@ static napi_value arena_js_alloc(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     ArenaWrapper *aw;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&aw));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &ARENA_TYPE_TAG, (void **)&aw));
 
     uint32_t size;
     NAPI_CALL(env, napi_get_value_uint32(env, argv[1], &size));
@@ -829,7 +830,7 @@ static napi_value arena_js_alloc_string(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     ArenaWrapper *aw;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&aw));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &ARENA_TYPE_TAG, (void **)&aw));
 
     size_t len;
     NAPI_CALL(env, napi_get_value_string_utf8(env, argv[1], NULL, 0, &len));
@@ -877,7 +878,7 @@ static napi_value arena_js_temp_begin(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     ArenaWrapper *aw;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&aw));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &ARENA_TYPE_TAG, (void **)&aw));
 
     /* Save current state */
     aw->temp_chunk = aw->arena->current;
@@ -897,7 +898,7 @@ static napi_value arena_js_temp_end(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     ArenaWrapper *aw;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&aw));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &ARENA_TYPE_TAG, (void **)&aw));
 
     if (aw->temp_chunk == NULL) {
         napi_throw_error(env, NULL, "No temp scope active");
@@ -933,7 +934,7 @@ static napi_value arena_js_reset(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     ArenaWrapper *aw;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&aw));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &ARENA_TYPE_TAG, (void **)&aw));
 
     arena_reset(aw->arena);
     aw->temp_chunk = NULL;
@@ -953,7 +954,7 @@ static napi_value arena_js_stats(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     ArenaWrapper *aw;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&aw));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &ARENA_TYPE_TAG, (void **)&aw));
 
     size_t allocated, capacity, chunks;
     arena_stats(aw->arena, &allocated, &capacity, &chunks);
