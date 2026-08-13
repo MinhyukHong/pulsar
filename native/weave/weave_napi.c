@@ -646,6 +646,7 @@ static napi_value tablet_js_create(napi_env env, napi_callback_info info) {
 
     napi_value external;
     NAPI_CALL(env, napi_create_external(env, T, tablet_destructor, NULL, &external));
+    NAPI_CALL(env, napi_type_tag_object(env, external, &TABLET_TYPE_TAG));
     return external;
 }
 
@@ -658,7 +659,7 @@ static napi_value tablet_js_intern(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     Tablet *T;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&T));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &TABLET_TYPE_TAG, (void **)&T));
 
     size_t len;
     NAPI_CALL(env, napi_get_value_string_utf8(env, argv[1], NULL, 0, &len));
@@ -690,7 +691,7 @@ static napi_value tablet_js_get(napi_env env, napi_callback_info info) {
 
     Tablet *T;
     (void)T;  /* Unused - we just need the pointer */
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&T));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &TABLET_TYPE_TAG, (void **)&T));
 
     uint64_t id;
     bool lossless;
@@ -712,7 +713,7 @@ static napi_value tablet_js_count(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     Tablet *T;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&T));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &TABLET_TYPE_TAG, (void **)&T));
 
     napi_value result;
     NAPI_CALL(env, napi_create_uint32(env, (uint32_t)tablet_count(T), &result));
@@ -728,7 +729,7 @@ static napi_value tablet_js_memory(napi_env env, napi_callback_info info) {
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
 
     Tablet *T;
-    NAPI_CALL(env, napi_get_value_external(env, argv[0], (void **)&T));
+    NAPI_CALL(env, get_tagged_external(env, argv[0], &TABLET_TYPE_TAG, (void **)&T));
 
     napi_value result;
     NAPI_CALL(env, napi_create_uint32(env, (uint32_t)tablet_memory(T), &result));
